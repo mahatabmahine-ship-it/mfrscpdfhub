@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSC PDF Library | Student View</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f3f4f6; --white: #ffffff; --danger: #ef4444; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: auto; }
+        header { text-align: center; padding: 20px; background: var(--primary); color: white; border-radius: 12px; margin-bottom: 30px; }
+        
+        .pdf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .pdf-card { background: var(--white); padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; }
+        .pdf-icon { font-size: 40px; color: var(--danger); margin-bottom: 10px; }
+        
+        .btn-group { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .btn { padding: 8px 15px; border-radius: 6px; text-decoration: none; font-weight: bold; cursor: pointer; border: none; font-size: 14px; }
+        .view-btn { background: #10b981; color: white; }
+        .download-btn { background: var(--primary); color: white; }
+
+        /* PDF Viewer Modal Styles */
+        #pdfViewerModal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center;
+            flex-direction: column;
+        }
+        .modal-content { width: 90%; height: 85%; background: white; border-radius: 8px; overflow: hidden; position: relative; }
+        iframe { width: 100%; height: 100%; border: none; }
+        .close-modal { margin-bottom: 10px; background: var(--danger); color: white; padding: 10px 20px; border-radius: 5px; cursor: pointer; border: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>MFRSC PDF HUB📚</h1>
+        <p>enjoy your important pdf</p>
+    </header>
+
+    <div class="pdf-grid" id="pdfDisplayArea">
+        </div>
+</div>
+
+<div id="pdfViewerModal">
+    <button class="close-modal" onclick="closeViewer()">বন্ধ করুন (Close)</button>
+    <div class="modal-content">
+        <iframe id="pdfFrame" src=""></iframe>
+    </div>
+</div>
+
+<script>
+    function loadPDFs() {
+        const pdfList = JSON.parse(localStorage.getItem('uploadedPDFs')) || [];
+        const displayArea = document.getElementById('pdfDisplayArea');
+        
+        if (pdfList.length === 0) {
+            displayArea.innerHTML = "<p style='text-align:center; grid-column: 1/-1;'>কোনো PDF পাওয়া যায়নি।</p>";
+            return;
+        }
+
+        displayArea.innerHTML = pdfList.map(pdf => `
+            <div class="pdf-card">
+                <div class="pdf-icon">📕</div>
+                <h3>${pdf.name}</h3>
+                <p>বিষয়: ${pdf.subject}</p>
+                <div class="btn-group">
+                    <button class="btn view-btn" onclick="openViewer('${pdf.data}')">View Online</button>
+                    <a href="${pdf.data}" download="${pdf.name}.pdf" class="btn download-btn">Download</a>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function openViewer(pdfData) {
+        const modal = document.getElementById('pdfViewerModal');
+        const frame = document.getElementById('pdfFrame');
+        frame.src = pdfData; // Base64 ডাটা সরাসরি লোড হবে
+        modal.style.display = 'flex';
+        document.body.style.overflow = 'hidden'; // স্ক্রল বন্ধ করা
+    }
+
+    function closeViewer() {
+        const modal = document.getElementById('pdfViewerModal');
+        const frame = document.getElementById('pdfFrame');
+        frame.src = "";
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto'; // স্ক্রল চালু করা
+    }
+
+    window.onload = loadPDFs;
+    // ডাটা সিংক্রোনাইজেশনের জন্য চেক
+    setInterval(loadPDFs, 5000); 
+</script>
+</body>
+</html>
